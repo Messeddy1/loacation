@@ -4,15 +4,15 @@ import { IoLogoModelS } from "react-icons/io";
 // props باش تحدد عدد الأعمدة والصفوف
 export default function TableLoader({ columns = 5, rows = 5, title = "Loading..." }) {
   return (
-    <div className="min-h-screen bg-card">
-      <main className="max-w-5xl mx-auto bg-background shadow rounded mt-6 sm:mt-12 py-8 sm:py-10 px-4 sm:px-6">
-        <h2 className="sm:text-2xl font-bold mb-4 flex items-center gap-2 text-sm">
+    <div className="min-h-screen bg-background">
+      <main className="max-w-6xl mx-auto mt-6 sm:mt-12 px-4 sm:px-6">
+        <h2 className="text-xl sm:text-2xl font-bold mb-6 flex items-center gap-2">
           {title} <IoLogoModelS />
         </h2>
 
-        <div className="overflow-x-auto animate-pulse">
-          <table className="min-w-full bg-card text-card-foreground rounded-lg">
-            <thead className="bg-primary text-primary-foreground">
+        <div className="overflow-x-auto animate-pulse bg-card rounded-md shadow">
+          <table className="min-w-full text-sm">
+            <thead className="bg-primary text-primary-foreground text-left text-xs sm:text-sm">
               <tr>
                 {[...Array(columns)].map((_, i) => (
                   <th key={i} className="py-2 px-4">

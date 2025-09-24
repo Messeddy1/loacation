@@ -18,7 +18,10 @@ import "react-datepicker/dist/react-datepicker.css";
 export default function CarBookingModal({ car, isOpen, onClose }) {
   const { create, createLoading, error } = useApi();
   const [totalprice, setTotalprice] = useState(0);
-
+  const formatDate = (date) => {
+    if (!date) return null;
+    return date.toISOString().split("T")[0];
+  };
   const [rant, setRant] = useState({
     vehicule_id: car.id,
     full_name: "",
@@ -40,7 +43,6 @@ export default function CarBookingModal({ car, isOpen, onClose }) {
   useEffect(() => {
     setTotalprice(days * car.rental_price_per_day);
   }, [days, car.rental_price_per_day]);
-  console.log(totalprice);
 
   const inputOnchange = (e) => {
     const { name, value } = e.target;
@@ -52,7 +54,14 @@ export default function CarBookingModal({ car, isOpen, onClose }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const response = await create("rentals", rant);
+    const formData = new FormData();
+    formData.append("vehicule_id", rant.vehicule_id);
+    formData.append("full_name", rant.full_name);
+    formData.append("email", rant.email);
+    formData.append("phone", rant.phone);
+    formData.append("rental_start_date", formatDate(rant.rental_start_date));
+    formData.append("rental_end_date", formatDate(rant.rental_end_date));
+    const response = await create("rentals", formData);
     toast.success(response.message);
     onClose();
   };
@@ -60,41 +69,45 @@ export default function CarBookingModal({ car, isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed z-50 inset-0 bg-black/50 flex items-center justify-center px-2 sm:px-4">
-      <div className="relative w-full max-w-md sm:max-w-xl bg-white rounded-xl shadow-lg p-4 sm:p-6 overflow-y-auto max-h-[90vh]">
+    <div className="fixed z-50 inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center px-2 sm:px-4">
+      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
         {/* Car Info */}
-        <div className="text-center mb-6">
+        <div className="relative">
           {/* Car images slider */}
           <Swiper
             spaceBetween={10}
             pagination={{ clickable: true }}
             modules={[Pagination]}
             slidesPerView={1}
-            className="w-full h-40 relative "
+            className="w-full h-64 sm:h-72"
           >
             {car.vehiculephoto.map((img) => (
               <SwiperSlide key={img.id}>
                 <img
                   src={img.photo_url}
                   alt={`${car.model}`}
-                  className="w-full h-40 object-cover rounded-t-xl"
+                  className="w-full h-64 sm:h-72 object-cover"
                 />
               </SwiperSlide>
             ))}
           </Swiper>
-          <h2 className="text-xl sm:text-2xl font-bold">
-            {car.brand} {car.model}
-          </h2>
-          <p className="text-gray-500 flex justify-center items-center gap-2 text-sm sm:text-base">
-            <FiTruck /> {car.category.name} | <FiCalendar /> {car.year}
-          </p>
-          <p className="text-gray-800 font-medium flex justify-center items-center gap-2 mt-2 text-sm sm:text-base">
-            <FiTag /> {car.rental_price_per_day} MAD / day
-          </p>
+
+          {/* Car title */}
+          <div className="p-4 text-center">
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
+              {car.brand} {car.model}
+            </h2>
+            <p className="text-gray-500 flex justify-center items-center gap-2 mt-2 text-sm sm:text-base">
+              <FiTruck /> {car.category.name} | <FiCalendar /> {car.year}
+            </p>
+            <p className="text-rose-600 font-semibold flex justify-center items-center gap-2 mt-1 text-sm sm:text-base">
+              <FiTag /> {car.rental_price_per_day} MAD / day
+            </p>
+          </div>
         </div>
 
         {/* Booking Form */}
-        <form className="space-y-6" onSubmit={handleSubmit}>
+        <form className="p-6 space-y-6 overflow-y-auto" onSubmit={handleSubmit}>
           {/* User Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="relative">
@@ -110,8 +123,8 @@ export default function CarBookingModal({ car, isOpen, onClose }) {
                 placeholder="Enter your full name"
                 className="w-full border rounded-lg p-3 pl-10 focus:ring-2 focus:ring-rose-500 focus:outline-none shadow-sm"
               />
-              {error && error.full_name && (
-                <p className="text-red-500 mt-2 text-sm"> {error.full_name}</p>
+              {error?.full_name && (
+                <p className="text-red-500 mt-1 text-sm">{error.full_name}</p>
               )}
             </div>
             <div className="relative">
@@ -125,8 +138,8 @@ export default function CarBookingModal({ car, isOpen, onClose }) {
                 placeholder="Enter your email"
                 className="w-full border rounded-lg p-3 pl-10 focus:ring-2 focus:ring-rose-500 focus:outline-none shadow-sm"
               />
-              {error && error.email && (
-                <p className="text-red-500 mt-2 text-sm"> {error.email}</p>
+              {error?.email && (
+                <p className="text-red-500 mt-1 text-sm">{error.email}</p>
               )}
             </div>
             <div className="relative md:col-span-2">
@@ -142,53 +155,12 @@ export default function CarBookingModal({ car, isOpen, onClose }) {
                 placeholder="+212 600-000000"
                 className="w-full border rounded-lg p-3 pl-10 focus:ring-2 focus:ring-rose-500 focus:outline-none shadow-sm"
               />
-              {error && error.phone && (
-                <p className="text-red-500 mt-2 text-sm"> {error.phone}</p>
+              {error?.phone && (
+                <p className="text-red-500 mt-1 text-sm">{error.phone}</p>
               )}
             </div>
           </div>
 
-          {/* Dates */}
-          {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="relative">
-              <label className="block text-gray-700 text-sm mb-1">
-                Start Date
-              </label>
-              <FiCalendar className="absolute top-11 left-3 text-gray-400" />
-              <input
-                type="date"
-                name="rental_start_date"
-                value={rant.rental_start_date}
-                onChange={inputOnchange}
-                className="w-full border rounded-lg p-3 pl-10 focus:ring-2 focus:ring-rose-500 focus:outline-none shadow-sm"
-              />
-
-              {error && error.rental_start_date && (
-                <p className="text-red-500 mt-2 text-sm">
-                  {error.rental_start_date}
-                </p>
-              )}
-            </div>
-            <div className="relative">
-              <label className="block text-gray-700 text-sm mb-1">
-                End Date
-              </label>
-              <FiCalendar className="absolute top-11 left-3 text-gray-400" />
-              <input
-                type="date"
-                value={rant.rental_end_date}
-                name="rental_end_date"
-                onChange={inputOnchange}
-                className="w-full border rounded-lg p-3 pl-10 focus:ring-2 focus:ring-rose-500 focus:outline-none shadow-sm"
-              />
-              {error && error.rental_end_date && (
-                <p className="text-red-500 mt-2 text-sm">
-                  {error.rental_end_date}
-                </p>
-              )}
-            </div>
-          </div> */}
-          {/* Dates */}
           {/* Dates */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Start Date */}
@@ -215,12 +187,12 @@ export default function CarBookingModal({ car, isOpen, onClose }) {
                 endDate={
                   rant.rental_end_date ? new Date(rant.rental_end_date) : null
                 }
-                minDate={new Date()} // <--- Start date cannot be before today
+                minDate={new Date()}
                 placeholderText="Select start date"
                 className="w-full border rounded-lg p-3 pl-10 focus:ring-2 focus:ring-rose-500 focus:outline-none shadow-sm"
               />
-              {error && error.rental_start_date && (
-                <p className="text-red-500 mt-2 text-sm">
+              {error?.rental_start_date && (
+                <p className="text-red-500 mt-1 text-sm">
                   {error.rental_start_date}
                 </p>
               )}
@@ -253,12 +225,11 @@ export default function CarBookingModal({ car, isOpen, onClose }) {
                     ? new Date(rant.rental_start_date)
                     : new Date()
                 }
-                // <--- End date cannot be before start date
                 placeholderText="Select end date"
                 className="w-full border rounded-lg p-3 pl-10 focus:ring-2 focus:ring-rose-500 focus:outline-none shadow-sm"
               />
-              {error && error.rental_end_date && (
-                <p className="text-red-500 mt-2 text-sm">
+              {error?.rental_end_date && (
+                <p className="text-red-500 mt-1 text-sm">
                   {error.rental_end_date}
                 </p>
               )}
@@ -287,7 +258,7 @@ export default function CarBookingModal({ car, isOpen, onClose }) {
               disabled={days <= 0 || createLoading}
               className={`px-6 py-2 rounded-lg text-white font-medium transition shadow-md ${
                 days > 0
-                  ? "bg-rose-500 hover:bg-rose-700"
+                  ? "bg-rose-500 hover:bg-rose-600"
                   : "bg-gray-400 cursor-not-allowed"
               }`}
             >

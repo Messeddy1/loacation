@@ -3,18 +3,13 @@ import { Link } from "react-router-dom";
 
 export default function NavBar() {
   return (
-    <nav className="bg-white shadow-md py-4 px-8 flex justify-between items-center">
-      <Link to="/" className="text-2xl font-bold text-primary">
-        RentWheels
-      </Link>
-      <div className="space-x-6">
-        <Link to="/add-vehicle" className="text-gray-700 hover:text-primary">
-          add-vehicle
+    <header className=" bg-white fixed z-50  w-full shadow-md py-4 px-8 flex justify-around">
+      <nav className="">
+        <Link to="/" className="text-2xl font-bold text-primary">
+          RentWheels
         </Link>
-        <Link to="/dashboard" className="text-gray-700 hover:text-primary">
-          dashboard
-        </Link>
-      </div>
-    </nav>
+        <div className="space-x-6"></div>
+      </nav>
+    </header>
   );
 }

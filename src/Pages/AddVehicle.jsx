@@ -13,7 +13,6 @@ import {
   FiUpload,
   FiCalendar,
   FiDollarSign,
-  FiMenu,
   FiUsers,
   FiPlus,
 } from "react-icons/fi";
@@ -34,7 +33,7 @@ export default function AddVehicle() {
     year: "",
     description: "",
     rental_price_per_day: "",
-    availability_status: "Available",
+    availability_status: "1",
     photo_url: [],
     category_id: "",
     doors: "",
@@ -81,15 +80,16 @@ export default function AddVehicle() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const formDataToSend = new FormData();
-    formDataToSend.append(
-      "air_conditioning",
-      formData.air_conditioning ? 1 : 0
-    );
     for (const key in formData) {
       if (key === "photo_url") {
         formData.photo_url.forEach((file) => {
           formDataToSend.append("photo_url[]", file);
         });
+      } else if (key === "air_conditioning") {
+        formDataToSend.append(
+          "air_conditioning",
+          formData.air_conditioning ? 1 : 0
+        );
       } else {
         formDataToSend.append(key, formData[key]);
       }
@@ -104,7 +104,7 @@ export default function AddVehicle() {
         year: "",
         description: "",
         rental_price_per_day: "",
-        availability_status: "Available",
+        availability_status: "1",
         photo_url: [],
         category_id: "",
         doors: "",
