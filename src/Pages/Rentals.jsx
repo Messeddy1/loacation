@@ -72,12 +72,12 @@ export default function Rentals() {
                     className={`odd:bg-muted/40 even:bg-muted hover:bg-accent transition`}
                   >
                     {/* Customer */}
-                    <td className="px-4 py-3 text-sm font-medium">
+                    <td className="px-4 py-3 text-xs font-medium">
                       {rental.full_name}
                     </td>
 
                     {/* Contact */}
-                    <td className="px-4 py-3 text-sm text-gray-600">
+                    <td className="px-4 py-3 text-xs text-gray-600">
                       <div className="flex flex-col gap-1">
                         <span className="flex items-center gap-1">
                           <FiMail /> {rental.email}
@@ -108,13 +108,15 @@ export default function Rentals() {
 
                     {/* Days */}
                     <td className="px-4 py-3 text-sm text-center">
-                      <span className="bg-gray-100 px-2 py-1 rounded-md font-medium">
-                        {Math.ceil(
-                          (new Date(rental.rental_end_date) -
-                            new Date(rental.rental_start_date)) /
-                            (1000 * 60 * 60 * 24)
-                        )}{" "}
-                        days
+                      <span className="bg-gray-100 px-2 py-1 flex gap-x-1 rounded-md font-medium">
+                        <span>
+                          {Math.ceil(
+                            (new Date(rental.rental_end_date) -
+                              new Date(rental.rental_start_date)) /
+                              (1000 * 60 * 60 * 24)
+                          )}{" "}
+                        </span>
+                        <span> days</span>
                       </span>
                     </td>
 
