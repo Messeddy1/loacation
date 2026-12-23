@@ -1,7 +1,7 @@
 import { Footer } from "../components/Footer";
 import Ourcars from "../components/Ourcars";
 // import OurOffers from "../components/OurOffers";
-import NavBar from "../components/navBar";
+import NavBar from "../components/NavBar";
 import Hero from "../components/Hero";
 import Features from "../components/Features";
 import CTA from "../components/CTA";
